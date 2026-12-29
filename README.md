@@ -6,17 +6,17 @@ They are not meant as everyday clocks. The installable files are in [`packages/`
 ## HTTPS data ([#264](https://github.com/giovi321/smalltv-mod/issues/264), PR [#274](https://github.com/giovi321/smalltv-mod/pull/274))
 
 Each theme fetches Open-Meteo over `https://` every 60 seconds, for fixed coordinates (Greenwich), so the location
-switch is not needed. The free heap was measured on 24 December 2026 on a `c2-sdc2` board with earlier builds of these
-themes, which fetched from a test server on the LAN. "Free" is with the theme showing and no fetch running.
+switch is not needed. The results are from one `c2-sdc2` board, on 24 and 29 December 2026. "Free heap" is with the
+theme showing and no fetch running.
 
-| Package | What it is | Free heap | Seen with the first #274 build |
-|---|---|---|---|
-| `test-https-tiny` | Three texts | about 61 KB | Often `ok`, sometimes ran into the 10 s limit |
-| `test-https-island` | Island Time 1.3.0, animated | about 51 KB | Restart within seconds of the first fetch |
-| `test-https-heavy` | 39 texts, no animation | about 45 KB | `failed` at once |
+| Package | What it is | Free heap | First #274 build (LAN server) | Second #274 build, `e41dd66` (Open-Meteo) |
+|---|---|---|---|---|
+| `test-https-tiny` | Three texts | about 61 KB | Often `ok`, sometimes ran into the 10 s limit | `failed` every time, and one restart |
+| `test-https-island` | Island Time 1.3.0, animated | about 51 KB | Restart within seconds of the first fetch | `refused`, 4 of 4 |
+| `test-https-heavy` | 39 texts, no animation | about 45 KB | `failed` at once | `refused`, 4 of 4 |
 
-With the 58,000 B floor, the last two should end as `refused` and count in `fetchRefused`, without a restart, and the
-tiny one should still fetch. Read `fetchLast`, `fetchRefused`, `heap`, `uptime` and `reset` in `/api/status`.
+The second build refuses an HTTPS fetch that starts with less than 58,000 B free. After a crash the board starts in safe
+mode, which draws and fetches nothing, so restart it before the next run. Read `fetchLast`, `fetchRefused`, `heap`, `uptime` and `reset` in `/api/status`.
 
 ## `device.wifi` (PR [#296](https://github.com/giovi321/smalltv-mod/pull/296))
 
